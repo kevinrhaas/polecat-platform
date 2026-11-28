@@ -94,6 +94,12 @@ export function ownWorkGreen(head, verdictOf, commitOf, depth = 5) {
   return false;
 }
 
+/** Is a `lap/pr-N` marker (made at `madeAt`) a live run's? ticket.mjs steals one older than RUN_HOURS (3). */
+export const lapLive = (madeAt, now, hours = 3) => {
+  const t = Date.parse(madeAt || '');
+  return Number.isFinite(t) && now - t <= hours * HOUR;
+};
+
 /** The members to label `no-batch` after a build: a conflicting one, or all of them when the build failed. */
 export function settleLabels(out, members = '') {
   if (/^skipped=/m.test(out)) return [];
@@ -133,6 +139,15 @@ const commitOf = sha => apiTry(`repos/${APP_REPO}/commits/${sha}`)?.parents?.map
 
 const comment = (n, body) => gh(['api', '-X', 'POST', `repos/${APP_REPO}/issues/${n}/comments`, '--input', '-'],
   JSON.stringify({ body: `${body}\n\n---\n_Steward janitor (batch merge)_` }));
+// A loop run holding a PR's lap lock is pushing to that branch now: the build would
+// only find it locked (and, with a blobless clone, can lose objects the run replaced).
+// Measured 2026-11-28: 3 of 4 builds were starved below MIN by live laps.
+function lapHeld(n) {
+  const ref = apiTry(`repos/${APP_REPO}/git/ref/heads/lap/pr-${n}`);
+  if (!ref?.object?.sha) return false;
+  const c = apiTry(`repos/${APP_REPO}/git/commits/${ref.object.sha}`);
+  return lapLive(c?.committer?.date, Date.now());
+}
 const dropLock = n => { try { gh(['api', '-X', 'DELETE', `repos/${APP_REPO}/git/refs/heads/lap/pr-${n}`]); } catch { /* not held */ } };
 
 function setHold(why, until) {
@@ -228,6 +243,7 @@ function tick(now = new Date()) {
   const members = [];
   for (const p of pool) {
     if (members.length >= MAX) break;
+    if (lapHeld(p.number)) { console.log(`#${p.number} ${p.head.ref}: a live run holds its lap lock — left for that run`); continue; }
     const green = ownWorkGreen(p.head.sha, gateVerdict, commitOf);
     console.log(`#${p.number} ${p.head.ref}: ${green ? 'its own work is green — in' : 'not green — left for its lap'}`);
     if (green) members.push(p.number);
@@ -278,6 +294,9 @@ else if (cmd === 'settle') {
   assert.equal(ownWorkGreen('h5', s => v[s], s => c[s]), false, 'its own commit was never gated green');
   assert.equal(ownWorkGreen('m6', s => v[s], s => c[s], 1), false, 'depth bounds the walk');
   const now = new Date('2026-11-28T06:00:00Z');
+  assert.equal(lapLive('2026-11-28T04:00:00Z', +now), true, 'a 2 h lap lock is a live run');
+  assert.equal(lapLive('2026-11-28T02:00:00Z', +now), false, 'past 3 h it is a dead run, stolen by the build');
+  assert.equal(lapLive(undefined, +now), false);
   assert.equal(judgeBatch({ mergeable: 'clean', verdict: 'success', createdAt: '2026-11-28T05:00:00Z', now }), 'merge');
   assert.equal(judgeBatch({ mergeable: 'blocked', verdict: 'failure', createdAt: '2026-11-28T05:00:00Z', now }), 'red');
   assert.equal(judgeBatch({ mergeable: 'blocked', verdict: 'pending', createdAt: '2026-11-28T05:00:00Z', now }), 'wait');
