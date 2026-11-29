@@ -66,7 +66,7 @@ export const membersOf = body => ((MEMBERS_MARK.exec(body || '') || [])[1] || ''
 const labelled = (pr, name) => (pr.labels || []).some(l => (l.name || l) === name);
 
 /** A hand batch: an open PR titled "Batch…" that this job did not open. */
-export const handBatch = prs => prs.find(p => !isBatch(p) && /^batch\b/i.test(p.title || ''));
+export const handBatch = prs => prs.find(p => !isBatch(p) && /^batch\s*:/i.test(p.title || ''));
 
 /** The loop PRs a batch may take, before their gates are read. */
 export const candidates = prs => prs
@@ -243,6 +243,9 @@ function tick(now = new Date()) {
   const members = [];
   for (const p of pool) {
     if (members.length >= MAX) break;
+    // A PR that conflicts with the base itself is dropped by every build (2026-11-28
+    // 23:49: #2432, 18 files) and starves it below MIN; its own lap must clear that first.
+    if (apiTry(`repos/${APP_REPO}/pulls/${p.number}`)?.mergeable_state === 'dirty') { console.log(`#${p.number} ${p.head.ref}: conflicts with ${BASE} — left for its lap`); continue; }
     if (lapHeld(p.number)) { console.log(`#${p.number} ${p.head.ref}: a live run holds its lap lock — left for that run`); continue; }
     const green = ownWorkGreen(p.head.sha, gateVerdict, commitOf);
     console.log(`#${p.number} ${p.head.ref}: ${green ? 'its own work is green — in' : 'not green — left for its lap'}`);
@@ -284,6 +287,7 @@ else if (cmd === 'settle') {
   assert.equal(handBatch(prs), undefined);
   assert.equal(handBatch([...prs, pr(10, 'claude/project-thread-y', { title: 'Batch: six loop PRs' })]).number, 10);
   assert.equal(handBatch([pr(9, 'steward/batch-1', { title: 'Batch: 3 loop PRs' })]), undefined, 'our own batch is not a hand batch');
+  assert.equal(handBatch([pr(11, 'claude/x', { title: 'Batch build: fetch the parents first' })]), undefined, 'a PR about batching is not a batch');
   // own work: green head; green under a lap merge; red; a never-gated own commit
   const v = { h1: 'success', p2: 'success', h3: 'failure', h5: null, m4: 'pending' };
   const c = { m4: { parents: ['p2', 'dev'] }, h5: { parents: ['x'] }, m6: { parents: ['m4', 'dev'] } };
