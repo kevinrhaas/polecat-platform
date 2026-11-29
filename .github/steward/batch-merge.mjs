@@ -109,8 +109,11 @@ export function settleLabels(out, members = '') {
 }
 
 /** What to do with an open batch PR. */
-export function judgeBatch({ mergeable, verdict, createdAt, now }) {
+export function judgeBatch({ mergeable, verdict, createdAt, now, held = false }) {
   if (mergeable === 'clean') return 'merge';
+  // Labelled `hold`: someone is landing it by hand (a lap of a dirty batch, an Actions
+  // outage — #2460, 2026-11-29). Merge it if it turns clean; never close it.
+  if (held) return 'wait';
   if (verdict === 'failure') return 'red';
   if (now - Date.parse(createdAt) > MAX_H * HOUR) return 'timeout';
   return 'wait';
@@ -175,7 +178,19 @@ function output(kv) {
 }
 
 // ---- the tick ---------------------------------------------------------------------
+// THE LANE SWITCH STOPS THIS TOO. focus.json `apps.<app>.enabled: false` is how the
+// owner pauses an app's loop (Kevin 2026-11-29: "pause the loop … let things clear"),
+// and a batch build is loop work: it clones, regenerates and pushes a PR that gates.
+export const lanePaused = (focus, app) => focus?.apps?.[app]?.enabled === false;
+function readFocus() {
+  try { return JSON.parse(readFileSync(new URL('./focus.json', import.meta.url), 'utf8')); } catch { return null; }
+}
+
 function tick(now = new Date()) {
+  if (lanePaused(readFocus(), APP)) {
+    console.log(`the ${APP} lane is switched off in focus.json — no batch work until it is back on`);
+    return output({ action: 'none', reason: `${APP} lane paused` });
+  }
   const prs = listOpen();
   const hand = handBatch(prs);
   if (hand) {
@@ -189,7 +204,8 @@ function tick(now = new Date()) {
     const full = api(`repos/${APP_REPO}/pulls/${b.number}`);
     const members = membersOf(full.body);
     const verdict = gateVerdict(full.head.sha);
-    const move = judgeBatch({ mergeable: full.mergeable_state, verdict, createdAt: full.created_at, now });
+    const move = judgeBatch({ mergeable: full.mergeable_state, verdict, createdAt: full.created_at, now,
+      held: labelled(full, 'hold') });
     console.log(`batch #${b.number} (${members.length} members: ${members.map(n => '#' + n).join(' ')}): ` +
       `mergeable=${full.mergeable_state} gate=${verdict || 'not run'} → ${move}`);
     if (move === 'merge') {
@@ -278,6 +294,9 @@ else if (cmd === 'settle') {
   const assert = (await import('node:assert/strict')).default;
   const pr = (number, ref, extra = {}) => ({ number, head: { ref, sha: 's' + number }, labels: [], draft: false, title: 'T', ...extra });
   assert.equal(holdVar('chicago'), 'STEWARD_HOLD_CHICAGO');
+  assert.equal(lanePaused({ apps: { chicago: { enabled: false } } }, 'chicago'), true);
+  assert.equal(lanePaused({ apps: { chicago: { enabled: true } } }, 'chicago'), false);
+  assert.equal(lanePaused(null, 'chicago'), false, 'an unreadable roster never stops it');
   assert.deepEqual(membersOf('x\n<!-- batch-members: 2401,2402, 2404 -->\ny'), [2401, 2402, 2404]);
   assert.deepEqual(membersOf('no marker'), []);
   const prs = [pr(5, 'steward/t1-a'), pr(3, 'steward/t2-b'), pr(4, 'claude/project-thread-x'),
@@ -305,6 +324,8 @@ else if (cmd === 'settle') {
   assert.equal(judgeBatch({ mergeable: 'blocked', verdict: 'failure', createdAt: '2026-11-28T05:00:00Z', now }), 'red');
   assert.equal(judgeBatch({ mergeable: 'blocked', verdict: 'pending', createdAt: '2026-11-28T05:00:00Z', now }), 'wait');
   assert.equal(judgeBatch({ mergeable: 'dirty', verdict: 'pending', createdAt: '2026-11-27T23:00:00Z', now }), 'timeout');
+  assert.equal(judgeBatch({ mergeable: 'dirty', verdict: 'failure', createdAt: '2026-11-27T23:00:00Z', now, held: true }), 'wait', 'a held batch is never closed');
+  assert.equal(judgeBatch({ mergeable: 'clean', verdict: 'success', createdAt: '2026-11-27T23:00:00Z', now, held: true }), 'merge');
   assert.deepEqual(settleLabels('members=1,2\ndropped=3(conflict),4(locked)\npr=9\n', '1 2 3 4'), [3], 'only a conflicting member');
   assert.deepEqual(settleLabels('members=1,2\ndropped=\nfailed=regeneration step failed\n', '1,2'), [1, 2], 'a failed build labels every member');
   assert.deepEqual(settleLabels('', '1,2'), [1, 2], 'a build that wrote nothing failed');
