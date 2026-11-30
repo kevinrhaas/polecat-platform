@@ -4,7 +4,7 @@
 // scripts/stamp-changelog.mjs.
 
 export const CHANGELOG = [
-  { v: null, title: 'A privacy page for the apps you sign in to', kind: 'polish', ts: '',
+  { v: 29, title: 'A privacy page for the apps you sign in to', kind: 'polish', ts: '2026-11-30T20:35:12Z',
     items: [
       'polecat.live/privacy explains what Tracker, 4D Chicago and the family album keep when you sign in, where it lives, and how to have it deleted. It is linked from the footer.',
     ] },
