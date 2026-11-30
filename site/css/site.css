@@ -432,6 +432,8 @@ section.wrap { padding-top: 80px; padding-bottom: 80px; }
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-b) 26%, transparent); }
 .cf-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 2px; }
 .cf-status { font-size: 14px; color: var(--text-2); }
+.cf-privacy { font-size: 13px; color: var(--text-2); margin: 4px 0 0; }
+.cf-privacy a { color: inherit; text-decoration: underline; }
 .connect-thanks { display: flex; align-items: center; gap: 14px; padding: 22px 24px;
   background: var(--surface); border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--border));
   border-radius: var(--r); max-width: 640px; margin: 0 auto; }
