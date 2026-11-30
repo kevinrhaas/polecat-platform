@@ -4,6 +4,10 @@
 // scripts/stamp-changelog.mjs.
 
 export const CHANGELOG = [
+  { v: 30, title: 'The privacy policy says exactly what Google sign-in shares', kind: 'polish', ts: '2026-11-30T20:40:00Z',
+    items: [
+      'polecat.live/privacy now spells out the Google account details our apps receive, how they are used, stored and deleted, and links from the Connect form on the home page.',
+    ] },
   { v: 29, title: 'A privacy page for the apps you sign in to', kind: 'polish', ts: '2026-11-30T20:35:12Z',
     items: [
       'polecat.live/privacy explains what Tracker, 4D Chicago and the family album keep when you sign in, where it lives, and how to have it deleted. It is linked from the footer.',
