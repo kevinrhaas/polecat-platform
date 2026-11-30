@@ -4,6 +4,10 @@
 // scripts/stamp-changelog.mjs.
 
 export const CHANGELOG = [
+  { v: 29, title: 'A privacy page for the apps you sign in to', kind: 'polish', ts: '2026-11-30T20:35:12Z',
+    items: [
+      'polecat.live/privacy explains what Tracker, 4D Chicago and the family album keep when you sign in, where it lives, and how to have it deleted. It is linked from the footer.',
+    ] },
   { v: 28, title: 'JobTracker is now Tracker, at tracker.polecat.live', kind: 'polish', ts: '2026-11-28T04:17:57Z',
     items: [
       'The launcher, the app switcher and every app\'s header now call it Tracker and link to its new address, tracker.polecat.live, and the launcher reads its What\'s New from there again.',

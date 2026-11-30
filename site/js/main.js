@@ -218,6 +218,7 @@ siteFooter('#siteFooter', {
     { href: '#work', label: 'Consulting' },
     { href: '#connect', label: 'Connect' },
     { href: 'https://www.linkedin.com/in/kevinrhaas/', label: 'LinkedIn', ext: true },
+    { href: 'privacy/', label: 'Privacy' },
   ],
   root: true,
   theme: 'auto',
