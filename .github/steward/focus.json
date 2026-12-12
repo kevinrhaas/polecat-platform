@@ -75,7 +75,7 @@
       "offset": 3
     },
     "janitor": {
-      "enabled": true,
+      "enabled": false,
       "everyHours": 1,
       "startAt": "2026-10-15T06:00:00Z"
     }
