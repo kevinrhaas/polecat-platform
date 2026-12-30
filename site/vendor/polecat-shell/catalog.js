@@ -21,10 +21,12 @@ export const FLEET = [
     icon: 'chat',       accent: '#8b5cf6', accent2: '#6366f1', status: 'live', visibility: 'public',
     changelogUrl: 'https://chat.polecat.live/js/changelog.js' },
 
-  { id: 'jobtracker',   name: 'JobTracker',   url: 'https://jobtracker.polecat.live',
+  // id stays 'jobtracker' (storage keys and app wiring key on it); the app
+  // is called Tracker and moved to tracker.polecat.live on 2026-11-28.
+  { id: 'jobtracker',   name: 'Tracker',      url: 'https://tracker.polecat.live',
     tagline: 'Creative-work tracking with saved views, boards, and joy.',
     icon: 'briefcase',  accent: '#1a8fd6', accent2: '#12a24f', status: 'live', visibility: 'public',
-    changelogUrl: 'https://jobtracker.polecat.live/js/changelog.js' },
+    changelogUrl: 'https://tracker.polecat.live/js/changelog.js' },
 
   { id: 'analytics',    name: 'Analytics',    url: 'https://analytics.polecat.live',
     tagline: 'Connect your data, build dashboards, share anywhere.',
@@ -40,6 +42,10 @@ export const FLEET = [
     tagline: 'Serverless peer-to-peer tables and chat.',
     icon: 'network',    accent: '#21c7a8', accent2: '#12b3a0', status: 'live', visibility: 'public',
     changelogUrl: 'https://relay.polecat.live/js/changelog.js' },
+
+  { id: 'fm1',          name: 'FM1 Ambient Studio', url: 'https://custom.polecat.live/fm1/',
+    tagline: 'Turn your camera into music. Arrange eight tracks with samples or a live FM-1.',
+    icon: 'waveform',   accent: '#f48759', accent2: '#e0584b', status: 'live', visibility: 'public' },
 
   { id: 'games',        name: 'Games',        url: 'https://games.polecat.live',
     tagline: 'An ever-growing neon arcade of story-driven retro games.',

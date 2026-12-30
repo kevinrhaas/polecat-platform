@@ -100,7 +100,7 @@
         parts, clearer data, tools people actually enjoy using.</p>
       </div>
       <div class="stats-band" id="statsBand">
-        <a class="stat" href="#apps"><b data-stat="apps">7</b><span>live apps</span></a>
+        <a class="stat" href="#apps"><b data-stat="apps">9</b><span>live apps</span></a>
         <a class="stat" href="#apps"><b data-stat="releases">900+</b><span>releases shipped</span></a>
         <a class="stat" href="https://github.com/kevinrhaas" target="_blank" rel="noopener"><b>100%</b><span>open source</span></a>
         <a class="stat" href="#work"><b>0</b><span>meetings held</span></a>
@@ -112,11 +112,16 @@
     <div class="section-head center">
       <div class="kicker">Proof, not promises</div>
       <h2>The apps</h2>
-      <p class="lead narrow" style="margin-inline:auto">Every tile is live and free —
-      versions and ship dates come straight from each app's changelog. This is what
-      agent-scale development looks like in production.</p>
+      <p class="lead narrow" style="margin-inline:auto">Open any app for free. Search by name or try
+      a topic like music or dashboards.</p>
     </div>
-    <div class="apps-grid" id="appsGrid" aria-busy="true"></div>
+    <label class="app-search" hidden>
+      <input type="search" id="appFilter" autocomplete="off" placeholder="Search apps" aria-label="Search apps" aria-controls="appsGrid">
+      <span id="appCount" role="status"></span>
+    </label>
+    <div class="apps-grid" id="appsGrid" aria-busy="true">
+      <a id="fm1" href="https://custom.polecat.live/fm1/">FM1 Ambient Studio · Compose music in your browser</a>
+    </div>
   </section>
 
   <section id="method" class="band">
@@ -128,8 +133,8 @@
       <div class="method-grid">
         <div class="method reveal">
           <i class="mnum">01</i>
-          <b>A shared platform, not eight snowflakes</b>
-          <span>Every app runs on one open shell library — design tokens, navigation,
+          <b>A shared platform</b>
+          <span>Our apps share an open shell library — design tokens, navigation,
           theming, changelogs — vendored with integrity hashes. Improve it once, the
           whole fleet gets better.</span>
         </div>
