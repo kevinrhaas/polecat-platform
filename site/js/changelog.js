@@ -4,6 +4,10 @@
 // scripts/stamp-changelog.mjs.
 
 export const CHANGELOG = [
+  { v: 31, title: 'Storyloom joins the app launcher', kind: 'feature', ts: '2026-12-30T22:20:39Z',
+    items: [
+      'Open Storyloom from the apps grid to map a story, draft dialogue and explore a different ending.',
+    ] },
   { v: 30, title: 'The privacy policy says exactly what Google sign-in shares', kind: 'polish', ts: '2026-11-30T20:40:00Z',
     items: [
       'polecat.live/privacy now spells out the Google account details our apps receive, how they are used, stored and deleted, and links from the Connect form on the home page.',

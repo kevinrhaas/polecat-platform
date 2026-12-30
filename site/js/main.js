@@ -17,7 +17,7 @@ const grid = document.getElementById('appsGrid');
 // Launcher display order (a polecat.live presentation choice — the shared
 // catalog stays in its own order for every app's waffle). Anything not listed
 // falls to the end in catalog order.
-const ORDER = ['chat', 'analytics', 'modelserver', 'relay', 'jobtracker', 'manager', 'autoselector', 'games'];
+const ORDER = ['chat', 'analytics', 'modelserver', 'relay', 'jobtracker', 'manager', 'storyloom', 'autoselector', 'games'];
 // The two we build mostly for the joy of it — tagged "for fun" on the grid.
 const FUN = new Set(['autoselector', 'games']);
 
@@ -56,7 +56,15 @@ async function hydrate(app, el){
   return s.v;
 }
 
-const apps = publicFleet().slice().sort((a, b) => {
+// Custom hosts Storyloom at a path. List it on the homepage without
+// registering the entire Custom domain as a shared shell application.
+const apps = publicFleet();
+if(!apps.some(a => a.id === 'storyloom')) apps.push({
+  id: 'storyloom', name: 'Storyloom', url: 'https://custom.polecat.live/storyloom/',
+  icon: 'book', accent: '#9568ed', accent2: '#4e46c5', status: 'live',
+  tagline: 'Map your plot, write scenes and play out alternate endings.',
+});
+apps.sort((a, b) => {
   const ia = ORDER.indexOf(a.id), ib = ORDER.indexOf(b.id);
   return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
 });
@@ -68,7 +76,7 @@ grid.setAttribute('aria-busy', 'false');
 // workshop of made things. Hidden in plain sight — faint until you find it.
 const mystery = document.createElement('a');
 mystery.className = 'mystery';
-mystery.href = 'https://kevinrhaas.github.io/custom/';
+mystery.href = 'https://custom.polecat.live/';
 mystery.target = '_blank';
 mystery.rel = 'noopener';
 mystery.setAttribute('aria-label', 'a workshop of made things');
