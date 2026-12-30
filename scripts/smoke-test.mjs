@@ -82,6 +82,21 @@ async function checkPage(browser, vp, url, asserts, label){
           await page.waitForSelector('.app-card', { timeout: 12000 });
           const n = await page.locator('.app-card').count();
           if(n < 5) throw new Error(`launcher grid rendered only ${n} cards`);
+          // FM1 shares a host with the workshop. Preserve the path, even offline,
+          // and support searches by instrument name or purpose.
+          const find = page.locator('#appFilter');
+          const fm1 = page.locator('#fm1');
+          if(await fm1.getAttribute('href') !== 'https://custom.polecat.live/fm1/')
+            throw new Error('FM1 lost its direct studio link');
+          for(const term of ['FM-1', 'music', 'camera', 'MIDI']){
+            await find.fill(term);
+            if(!(await fm1.isVisible())) throw new Error('FM1 missing from search for ' + term);
+          }
+          await find.fill('no-such-app');
+          if(await fm1.isVisible()) throw new Error('launcher filter left a nonmatch visible');
+          await find.press('Escape');
+          if(await page.locator('.app-card:visible').count() !== n)
+            throw new Error('Escape did not restore the complete launcher');
           // Sign in must open a VISIBLE dialog (regression: the modal once
           // rendered unstyled because this page doesn't load shell.css).
           // Poll for the settled state instead of a fixed sleep after the

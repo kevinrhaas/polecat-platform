@@ -122,6 +122,23 @@ section.wrap { padding-top: 80px; padding-bottom: 80px; }
 .hero-note { font-size: 13px; color: var(--text-2); margin-top: 18px; }
 
 /* app grid — the launcher */
+.app-search:not([hidden]) {
+  display: flex; align-items: center; gap: 10px; width: min(100%, 420px);
+  margin: -14px auto 28px; padding-inline: 16px; border-radius: 100px;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-2);
+}
+.app-search:focus-within { outline: 2px solid var(--brand-b); outline-offset: 2px; }
+.app-search input {
+  min-width: 0; flex: 1; height: 44px; font: inherit; font-size: 16px;
+  background: none; color: var(--text); border: 0; outline: none;
+}
+.app-search input::placeholder { color: var(--text-2); }
+.app-search [role="status"] { font-size: 13px; }
+.app-card[hidden] { display: none; }
+.apps-grid > a { scroll-margin-block-start: max(88px, 30vh); }
+.app-card:target { outline: 2px solid var(--c); outline-offset: 3px; border-radius: var(--r); }
+.app-card:focus-visible .app-open { opacity: 1; transform: none; color: var(--c); }
+
 .apps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 @media (max-width: 900px) { .apps-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .apps-grid { grid-template-columns: 1fr; } }
