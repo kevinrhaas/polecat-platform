@@ -4,10 +4,14 @@
 // scripts/stamp-changelog.mjs.
 
 export const CHANGELOG = [
-  { v: 31, title: 'FM1 Ambient Studio joins the launcher', kind: 'feature', ts: '2026-12-30T22:21:34Z',
+  { v: 32, title: 'FM1 Ambient Studio joins the launcher', kind: 'feature', ts: '2026-12-30T22:21:34Z',
     items: [
       'Search the app grid for music, MIDI or camera to open FM1 Ambient Studio. Compose with eight tracks, use your camera for ideas or play a connected FM-1.',
       'The privacy page explains optional music library sync and which details a 4D Chicago publisher can release.',
+    ] },
+  { v: 31, title: 'Storyloom joins the app launcher', kind: 'feature', ts: '2026-12-30T22:20:39Z',
+    items: [
+      'Open Storyloom from the apps grid to map a story, draft dialogue and explore a different ending.',
     ] },
   { v: 30, title: 'The privacy policy says exactly what Google sign-in shares', kind: 'polish', ts: '2026-11-30T20:40:00Z',
     items: [

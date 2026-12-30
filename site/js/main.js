@@ -17,7 +17,7 @@ const grid = document.getElementById('appsGrid');
 // Launcher display order (a polecat.live presentation choice — the shared
 // catalog stays in its own order for every app's waffle). Anything not listed
 // falls to the end in catalog order.
-const ORDER = ['chat', 'analytics', 'modelserver', 'relay', 'jobtracker', 'manager', 'fm1', 'autoselector', 'games'];
+const ORDER = ['chat', 'analytics', 'modelserver', 'relay', 'jobtracker', 'manager', 'storyloom', 'fm1', 'autoselector', 'games'];
 // The two we build mostly for the joy of it — tagged "for fun" on the grid.
 const FUN = new Set(['autoselector', 'games']);
 
@@ -32,7 +32,7 @@ function card(app){
   a.style.setProperty('--c2', app.accent2 || app.accent);
   a.innerHTML = `
     <div class="app-top">
-      <div class="app-glyph">${icon(app.icon, 24)}</div>
+      <div class="app-glyph">${app.id === 'fm1' ? waveform : icon(app.icon, 24)}</div>
       <div>
         <div class="app-name">${app.name}${FUN.has(app.id) ? '<span class="app-fun">for fun</span>' : ''}</div>
         <div class="app-host">${app.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</div>
@@ -57,7 +57,21 @@ async function hydrate(app, el){
   return s.v;
 }
 
-const apps = publicFleet().slice().sort((a, b) => {
+// Custom hosts Storyloom and FM1 at distinct paths. List it on the homepage without
+// registering the entire Custom domain as a shared shell application.
+const apps = publicFleet();
+const waveform = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M6 6v12M9 3v18M12 8v8M15 5v14M18 7v10M21 10v4"/></svg>';
+if(!apps.some(a => a.id === 'fm1')) apps.push({
+  id: 'fm1', name: 'FM1 Ambient Studio', url: 'https://custom.polecat.live/fm1/',
+  accent: '#f48759', accent2: '#e0584b', status: 'live',
+  tagline: 'Turn your camera into music. Arrange eight tracks with samples or a live FM-1.',
+});
+if(!apps.some(a => a.id === 'storyloom')) apps.push({
+  id: 'storyloom', name: 'Storyloom', url: 'https://custom.polecat.live/storyloom/',
+  icon: 'book', accent: '#9568ed', accent2: '#4e46c5', status: 'live',
+  tagline: 'Map your plot, write scenes and play out alternate endings.',
+});
+apps.sort((a, b) => {
   const ia = ORDER.indexOf(a.id), ib = ORDER.indexOf(b.id);
   return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
 });
@@ -112,7 +126,7 @@ if(location.hash) requestAnimationFrame(locateApp);
 // workshop of made things. Hidden in plain sight — faint until you find it.
 const mystery = document.createElement('a');
 mystery.className = 'mystery';
-mystery.href = 'https://kevinrhaas.github.io/custom/';
+mystery.href = 'https://custom.polecat.live/';
 mystery.target = '_blank';
 mystery.rel = 'noopener';
 mystery.setAttribute('aria-label', 'a workshop of made things');
